@@ -3,7 +3,19 @@ import { prisma } from "../src/lib/prisma";
 import { hashPassword } from "../src/lib/auth";
 import { LeadStatus } from "@prisma/client";
 
+function requirePassword(name: string): string {
+  const value = process.env[name];
+  if (!value || value.length < 10) {
+    throw new Error(`Set ${name} (at least 10 characters) before seeding.`);
+  }
+  return value;
+}
+
 async function main() {
+  // Checked first so nothing is deleted when a password is missing
+  const rawAdminPassword = requirePassword("ADMIN_PASSWORD");
+  const rawMemberPassword = requirePassword("MEMBER_PASSWORD");
+
   console.log("🌱 Seeding database...");
 
   // ── Delete all existing data except admin ───────────────────────────
@@ -23,7 +35,7 @@ async function main() {
 
   // ── Create admin user ───────────────────────────
 
-  const adminPassword = await hashPassword("admin123");
+  const adminPassword = await hashPassword(rawAdminPassword);
   const admin = await prisma.user.upsert({
     where: { email: "admin@simplecrm.com" },
     update: { passwordHash: adminPassword, isActive: true },
@@ -39,7 +51,7 @@ async function main() {
 
   // ── Create representative dummy members ───────────────────
 
-  const member1Password = await hashPassword("member123");
+  const member1Password = await hashPassword(rawMemberPassword);
   const member1 = await prisma.user.create({
     data: {
       name: "John Smith",
@@ -51,7 +63,7 @@ async function main() {
   });
   console.log(`✅ ${member1.email}`);
 
-  const member2Password = await hashPassword("member123");
+  const member2Password = await hashPassword(rawMemberPassword);
   const member2 = await prisma.user.create({
     data: {
       name: "Sarah Johnson",
@@ -63,7 +75,7 @@ async function main() {
   });
   console.log(`✅ ${member2.email}`);
 
-  const member3Password = await hashPassword("member123");
+  const member3Password = await hashPassword(rawMemberPassword);
   const member3 = await prisma.user.create({
     data: {
       name: "Michael Brown",
@@ -198,10 +210,10 @@ async function main() {
   console.log("✅ facebook-messenger-primary integration agent upserted");
 
   console.log("\n🎉 Seed complete!");
-  console.log("   admin@simplecrm.com / admin123");
-  console.log("   john.smith@simplecrm.com / member123");
-  console.log("   sarah.johnson@simplecrm.com / member123");
-  console.log("   michael.brown@simplecrm.com / member123");
+  console.log("   admin@simplecrm.com");
+  console.log("   john.smith@simplecrm.com");
+  console.log("   sarah.johnson@simplecrm.com");
+  console.log("   michael.brown@simplecrm.com");
 }
 
 main()

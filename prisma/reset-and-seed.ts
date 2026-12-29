@@ -4,6 +4,12 @@ import { hash } from 'bcryptjs';
 const prisma = new PrismaClient({ log: ['info', 'warn', 'error'] });
 
 async function main() {
+  // Checked first so nothing is deleted when the password is missing
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword || adminPassword.length < 10) {
+    throw new Error('Set ADMIN_PASSWORD (at least 10 characters) before resetting.');
+  }
+
   // List existing users
   const existingUsers = await prisma.user.findMany({
     select: { id: true, email: true, name: true, role: true }
@@ -26,7 +32,6 @@ async function main() {
   }
 
   // Create fresh admin user
-  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@simplecrm.local';
   const hashedPassword = await hash(adminPassword, 10);
   
@@ -43,7 +48,6 @@ async function main() {
 
   console.log('\n=== New Admin User Created ===');
   console.log(`Email:    ${admin.email}`);
-  console.log(`Password: ${adminPassword}`);
   console.log(`Role:     ${admin.role}`);
   console.log('==============================\n');
 }

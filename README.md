@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SimpleCRM
 
-## Getting Started
+A small CRM for teams that need to know who each lead is, who owns it and when to call back.
 
-First, run the development server:
+## Features
+
+- Public capture forms
+- Admin inbox for assigning leads to team members
+- Lead statuses, ratings, notes and reminders
+- A repeat submission with the same phone number is added to the existing lead
+- Admin and Member roles
+- Interface in Arabic, French and English
+
+## Requirements
+
+- Node.js 22.12 or later
+- PostgreSQL 16 (or Docker)
+
+## Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/lbahi/SimpleCRM.git
+cd SimpleCRM
+npm install
+docker compose up -d postgres
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set these values in `.env`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/simplecrm` for the Docker database |
+| `JWT_SECRET` | A random string of at least 32 characters |
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` locally |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The other variables in `.env.example` are for email and integrations.
 
-## Learn More
+Create the tables and the first admin account (`admin@simplecrm.local`):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx prisma migrate deploy
+ADMIN_PASSWORD='choose-a-long-password' npx tsx seed.ts
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open http://localhost:3000.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo data
 
-## Deploy on Vercel
+**This deletes all leads and all members.** Use it on an empty demo database only.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+ADMIN_PASSWORD='choose-a-long-password' MEMBER_PASSWORD='another-long-password' npx tsx prisma/seed.ts
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The demo admin is `admin@simplecrm.com`.
+
+## Before going online
+
+The database password in `docker-compose.yml` is for local use only. Change it on any server.
